@@ -1,0 +1,4 @@
+image_path,category,ground_truth,prediction_original,prediction_preprocessed,strict_cer_original,strict_cer_preprocessed,strict_wer_original,strict_wer_preprocessed,normalized_cer_original,normalized_cer_preprocessed,normalized_wer_original,normalized_wer_preprocessed,inference_time_original_seconds,inference_time_preprocessed_seconds,preprocessing_time_seconds
+images/synthetic_font_line_01.png,synthetic_font,Amoxicillin,amoxicillin .,amoxicillin .,0.2727272727,0.2727272727,2,2,0,0,0,0,0.4959994999,0.2317134999,0.002225124976
+images/synthetic_font_line_02.png,synthetic_font,Ibuprofen,1 buprofen .,ibuprofen .,0.4444444444,0.3333333333,3,2,0.2222222222,0,2,0,0.249979625,0.197813042,0.0003737090155
+images/synthetic_font_line_03.png,synthetic_font,Paracetamol,paracetamol,paracetamol,0.09090909091,0.09090909091,1,1,0,0,0,0,0.1359754161,0.1861488749,0.0002326669637

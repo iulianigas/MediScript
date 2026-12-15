@@ -1,0 +1,74 @@
+{
+  "research_question": "How does classical image preprocessing affect the accuracy of transformer-based handwritten prescription recognition?",
+  "scope": "Scores describe only the samples in this manifest. synthetic_font rows are computer-font smoke tests, not handwritten evaluation.",
+  "model": "microsoft/trocr-base-handwritten",
+  "device": "mps",
+  "num_samples": 3,
+  "categories": [
+    "synthetic_font"
+  ],
+  "preprocessing": {
+    "original": "RGB image without preprocessing",
+    "preprocessed": {
+      "grayscale": true,
+      "gaussian_blur": true,
+      "clahe": true,
+      "adaptive_thresholding": false
+    }
+  },
+  "generation": "Both configurations call recognition.recognize_text. Only the image differs.",
+  "normalization": {
+    "strict": "Case, punctuation, and whitespace are preserved. Characters include spaces. Words are split on single spaces, and empty tokens from repeated spaces are kept.",
+    "normalized": "Lowercase the text, replace punctuation and underscores with spaces, then collapse whitespace. Digits are kept. Medicine names are not corrected."
+  },
+  "aggregate_method": "Total substitutions, insertions, and deletions divided by total reference length. Not the mean of per-image rates.",
+  "aggregate": {
+    "original": {
+      "strict_cer": 0.25806451612903225,
+      "strict_wer": 2.0,
+      "normalized_cer": 0.06451612903225806,
+      "normalized_wer": 0.6666666666666666
+    },
+    "preprocessed": {
+      "strict_cer": 0.22580645161290322,
+      "strict_wer": 1.6666666666666667,
+      "normalized_cer": 0.0,
+      "normalized_wer": 0.0
+    }
+  },
+  "by_category": {
+    "synthetic_font": {
+      "num_samples": 3,
+      "original": {
+        "strict_cer": 0.25806451612903225,
+        "strict_wer": 2.0,
+        "normalized_cer": 0.06451612903225806,
+        "normalized_wer": 0.6666666666666666
+      },
+      "preprocessed": {
+        "strict_cer": 0.22580645161290322,
+        "strict_wer": 1.6666666666666667,
+        "normalized_cer": 0.0,
+        "normalized_wer": 0.0
+      },
+      "normalized_cer_changes": {
+        "improved": 1,
+        "unchanged": 2,
+        "worsened": 0,
+        "rule": "Compared on normalized CER. Improved means the preprocessed rate is lower than the original rate."
+      }
+    }
+  },
+  "average_inference_time_seconds": {
+    "original": 0.293984846988072,
+    "preprocessed": 0.20522513892501593,
+    "note": "Arithmetic mean of per-image durations. Warm-up is excluded."
+  },
+  "average_preprocessing_time_seconds": 0.0009438336516420046,
+  "normalized_cer_changes": {
+    "improved": 1,
+    "unchanged": 2,
+    "worsened": 0,
+    "rule": "Compared on normalized CER. Improved means the preprocessed rate is lower than the original rate."
+  }
+}

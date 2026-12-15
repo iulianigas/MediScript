@@ -1,0 +1,4 @@
+image_path,ground_truth,category
+images/synthetic_font_line_01.png,Amoxicillin,synthetic_font
+images/synthetic_font_line_02.png,Ibuprofen,synthetic_font
+images/synthetic_font_line_03.png,Paracetamol,synthetic_font
