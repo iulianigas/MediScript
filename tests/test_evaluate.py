@@ -79,11 +79,15 @@ def test_normalization_rules():
     assert normalize_for_metrics("Dose 1.") == "dose 1"
     rates = sentence_error_rates("Hello,", "hello")
     assert rates["strict_cer"] > 0
-    assert rates["strict_wer"] > 0
+    assert rates["strict_wer"] == 1.0
     assert rates["normalized_cer"] == 0.0
     assert rates["normalized_wer"] == 0.0
-    assert sentence_error_rates("a  b", "a b")["strict_wer"] > 0
-    assert sentence_error_rates("Hello", "hello")["strict_cer"] > 0
+    spaced = sentence_error_rates("a  b", "a b")
+    assert spaced["strict_cer"] > 0
+    assert spaced["strict_wer"] == 0.0
+    assert sentence_error_rates("Hello", "hello")["strict_wer"] == 1.0
+    assert sentence_error_rates("Hello,", "Hello")["strict_wer"] == 1.0
+    assert sentence_error_rates("Hello  World", "Hello World")["strict_wer"] == 0.0
 
 
 def test_corpus_rates_are_not_the_mean_of_image_rates():
@@ -221,6 +225,7 @@ def test_output_files_and_corpus_summary(tmp_path, monkeypatch):
         processor=object(),
         model=object(),
         device=torch.device("cpu"),
+        origin="unit-test origin",
     )
 
     assert shapes == [3, 3, 2, 3, 2]
@@ -253,3 +258,8 @@ def test_output_files_and_corpus_summary(tmp_path, monkeypatch):
     assert written["by_category"]["synthetic_font"]["num_samples"] == 2
     assert written["average_inference_time_seconds"]["original"] >= 0
     assert written["average_preprocessing_time_seconds"] >= 0
+    assert written["sample_origin"] == "unit-test origin"
+    assert "limitations" not in written
+    assert (summary_path.parent / "corpus_cer.svg").is_file()
+    assert (summary_path.parent / "corpus_wer.svg").is_file()
+    assert (summary_path.parent / "sample_normalized_cer.svg").is_file()

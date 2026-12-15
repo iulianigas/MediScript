@@ -1,0 +1,21 @@
+image_path,category,ground_truth,prediction_original,prediction_preprocessed,strict_cer_original,strict_cer_preprocessed,strict_wer_original,strict_wer_preprocessed,normalized_cer_original,normalized_cer_preprocessed,normalized_wer_original,normalized_wer_preprocessed,inference_time_original_seconds,inference_time_preprocessed_seconds,preprocessing_time_seconds
+images/ai_generated_01_line_01.png,ai_generated_print,Paracetamol,paracetamol,paracetamol,0.09090909091,0.09090909091,1,1,0,0,0,0,0.133898916,0.146758666,0.001363584073
+images/ai_generated_01_line_02.png,ai_generated_print,Ibuprofen,I buprofen .,I buprofen .,0.3333333333,0.3333333333,3,3,0.1111111111,0.1111111111,2,2,0.1546739591,0.1419966251,0.0002302089706
+images/ai_generated_01_line_03.png,ai_generated_print,Amoxicillin,Amaxicillin .,amoxicillin .,0.2727272727,0.2727272727,2,2,0.09090909091,0,1,0,0.1380126248,0.1559792908,0.0002134582028
+images/ai_generated_01_line_04.png,ai_generated_print,Aspirin,aspirin,aspirin,0.1428571429,0.1428571429,1,1,0,0,0,0,0.1095242922,0.109364958,0.0001930831932
+images/ai_generated_01_line_05.png,ai_generated_print,Metformin,Metform in,metformin,0.1111111111,0.1111111111,2,1,0.1111111111,0,2,0,0.1125417079,0.1172113749,0.0001925828401
+images/ai_generated_01_line_06.png,ai_generated_cursive,Omeprazole,Omegazzle,Omegazzle,0.3,0.3,1,1,0.3,0.3,1,1,0.117534667,0.12753325,0.0002036248334
+images/ai_generated_01_line_07.png,ai_generated_cursive,Cetirizine,Cetirizine,Cetirizine,0,0,0,0,0,0,0,0,0.2452132909,0.4190389172,0.0002847500145
+images/ai_generated_01_line_08.png,ai_generated_cursive,Diclofenac,Diplofenac,diclofenae,0.1,0.2,1,1,0.1,0.1,1,1,0.1949954999,1.241604042,0.0004153752234
+images/ai_generated_01_line_09.png,ai_generated_cursive,Atorvastatin,Atorvastatin .,Atorvastatin .,0.1666666667,0.1666666667,1,1,0,0,0,0,0.2209127918,0.2606547088,0.0004591250326
+images/ai_generated_01_line_10.png,ai_generated_cursive,Azithromycin,A zithromycin,A zithromycin,0.08333333333,0.08333333333,2,2,0.08333333333,0.08333333333,2,2,0.1972213341,0.1672881669,0.0003287079744
+images/ai_generated_02_line_01.png,ai_generated_print,Paracetamol,paracetamol,paracetamol,0.09090909091,0.09090909091,1,1,0,0,0,0,0.1516357081,0.1362038332,0.0002949170303
+images/ai_generated_02_line_02.png,ai_generated_print,Ibuprofen,I buprofen .,I buprofen .,0.3333333333,0.3333333333,3,3,0.1111111111,0.1111111111,2,2,1.273048708,2.857676375,0.002979499986
+images/ai_generated_02_line_03.png,ai_generated_print,Amoxicillin,A moxicillin .,Amaxicillin .,0.2727272727,0.2727272727,3,2,0.09090909091,0.09090909091,2,1,0.747388375,0.224343125,0.0005516670644
+images/ai_generated_02_line_04.png,ai_generated_print,Aspirin,aspirin .,aspirin,0.4285714286,0.1428571429,2,1,0,0,0,0,0.167777125,0.1729443751,0.0002302501816
+images/ai_generated_02_line_05.png,ai_generated_print,Metformin,Metformin,Metformin,0,0,0,0,0,0,0,0,0.159884583,0.1244851251,0.0003352919593
+images/ai_generated_02_line_06.png,ai_generated_cursive,Omeprazole,O meprazole,Omegazzle,0.1,0.3,2,1,0.1,0.3,2,1,0.1619174168,0.1431087081,0.0002183748875
+images/ai_generated_02_line_07.png,ai_generated_cursive,Cetirizine,Cetirizine,Cetirizine,0,0,0,0,0,0,0,0,0.231767792,0.1830975001,0.0002136670519
+images/ai_generated_02_line_08.png,ai_generated_cursive,Diclofenac,Diplofenac,Diplofenac,0.1,0.1,1,1,0.1,0.1,1,1,0.15523725,0.2126225829,0.0002861248795
+images/ai_generated_02_line_09.png,ai_generated_cursive,Atorvastatin,Atorvastatin,Atorvastatin,0,0,0,0,0,0,0,0,0.163397416,0.2125366251,0.0002759587951
+images/ai_generated_02_line_10.png,ai_generated_cursive,Azithromycin,Aeithromycin,faithromycin,0.08333333333,0.1666666667,1,1,0.08333333333,0.1666666667,1,1,0.2015498749,0.1410811669,0.000521000009

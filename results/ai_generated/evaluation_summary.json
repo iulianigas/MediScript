@@ -1,0 +1,108 @@
+{
+  "research_question": "How does classical image preprocessing affect the accuracy of transformer-based handwritten prescription recognition?",
+  "scope": "Scores describe only the samples in this manifest. synthetic_font rows are computer fonts. ai_generated_print and ai_generated_cursive rows are generated images, not photographs of human handwriting, and they do not identify a human writer.",
+  "model": "microsoft/trocr-base-handwritten",
+  "device": "mps",
+  "num_samples": 20,
+  "categories": [
+    "ai_generated_cursive",
+    "ai_generated_print"
+  ],
+  "preprocessing": {
+    "original": "RGB image without preprocessing",
+    "preprocessed": {
+      "grayscale": true,
+      "gaussian_blur": true,
+      "clahe": true,
+      "adaptive_thresholding": false
+    }
+  },
+  "generation": "Both configurations call recognition.recognize_text. Only the image differs.",
+  "normalization": {
+    "strict": "Case and punctuation are preserved. Character error counts every character, including spaces. Word error uses conventional whitespace-separated tokens: repeated whitespace is one separator, leading and trailing whitespace is ignored, and punctuation stays attached to the token. Words are not lowercased.",
+    "normalized": "Lowercase the text, replace punctuation and underscores with spaces, then collapse whitespace. Digits are kept. Medicine names are not corrected."
+  },
+  "aggregate_method": "Total substitutions, insertions, and deletions divided by total reference length. Not the mean of per-image rates.",
+  "aggregate": {
+    "original": {
+      "strict_cer": 0.14356435643564355,
+      "strict_wer": 1.35,
+      "normalized_cer": 0.06435643564356436,
+      "normalized_wer": 0.85
+    },
+    "preprocessed": {
+      "strict_cer": 0.15346534653465346,
+      "strict_wer": 1.15,
+      "normalized_cer": 0.06930693069306931,
+      "normalized_wer": 0.6
+    }
+  },
+  "by_category": {
+    "ai_generated_cursive": {
+      "num_samples": 10,
+      "original": {
+        "strict_cer": 0.09259259259259259,
+        "strict_wer": 0.9,
+        "normalized_cer": 0.07407407407407407,
+        "normalized_wer": 0.8
+      },
+      "preprocessed": {
+        "strict_cer": 0.12962962962962962,
+        "strict_wer": 0.8,
+        "normalized_cer": 0.10185185185185185,
+        "normalized_wer": 0.7
+      },
+      "normalized_cer_changes": {
+        "improved": 0,
+        "unchanged": 8,
+        "worsened": 2,
+        "rule": "Compared on normalized CER. Improved means the preprocessed rate is lower than the original rate."
+      }
+    },
+    "ai_generated_print": {
+      "num_samples": 10,
+      "original": {
+        "strict_cer": 0.20212765957446807,
+        "strict_wer": 1.8,
+        "normalized_cer": 0.05319148936170213,
+        "normalized_wer": 0.9
+      },
+      "preprocessed": {
+        "strict_cer": 0.18085106382978725,
+        "strict_wer": 1.5,
+        "normalized_cer": 0.031914893617021274,
+        "normalized_wer": 0.5
+      },
+      "normalized_cer_changes": {
+        "improved": 2,
+        "unchanged": 8,
+        "worsened": 0,
+        "rule": "Compared on normalized CER. Improved means the preprocessed rate is lower than the original rate."
+      }
+    }
+  },
+  "average_inference_time_seconds": {
+    "original": 0.2519066666252911,
+    "preprocessed": 0.36477647081483155,
+    "note": "Arithmetic mean of per-image durations. Warm-up is excluded."
+  },
+  "average_preprocessing_time_seconds": 0.0004895626101642847,
+  "normalized_cer_changes": {
+    "improved": 2,
+    "unchanged": 16,
+    "worsened": 2,
+    "rule": "Compared on normalized CER. Improved means the preprocessed rate is lower than the original rate."
+  },
+  "sample_origin": "The source images were generated with ChatGPT. They are not photographs of human handwriting and do not identify a human writer.",
+  "limitations": [
+    "The source images were generated with ChatGPT. They are not photographs of human handwriting.",
+    "The images do not identify a human writer. Print and cursive are generated styles, not writer identities.",
+    "The set contains 20 line images from two source images. Each source repeats the same ten medication names.",
+    "Each line is one medication name. The set has no doses, directions, or full prescriptions.",
+    "One source image included a generated table surface. That surface was cropped away before line segmentation, and one stray mark was excluded.",
+    "Preprocessing is grayscale conversion, Gaussian blur, and CLAHE, with adaptive thresholding left off.",
+    "The recognition model was not trained or fine-tuned on these images.",
+    "These scores do not estimate accuracy on genuine human handwriting.",
+    "The experiment has no clinical validation."
+  ]
+}

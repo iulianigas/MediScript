@@ -18,7 +18,7 @@
   },
   "generation": "Both configurations call recognition.recognize_text. Only the image differs.",
   "normalization": {
-    "strict": "Case, punctuation, and whitespace are preserved. Characters include spaces. Words are split on single spaces, and empty tokens from repeated spaces are kept.",
+    "strict": "Case and punctuation are preserved. Character error counts every character, including spaces. Word error uses conventional whitespace-separated tokens: repeated whitespace is one separator, leading and trailing whitespace is ignored, and punctuation stays attached to the token. Words are not lowercased.",
     "normalized": "Lowercase the text, replace punctuation and underscores with spaces, then collapse whitespace. Digits are kept. Medicine names are not corrected."
   },
   "aggregate_method": "Total substitutions, insertions, and deletions divided by total reference length. Not the mean of per-image rates.",

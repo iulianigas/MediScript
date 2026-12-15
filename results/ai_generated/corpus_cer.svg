@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" role="img">
+<title>Corpus character error rate</title>
+<rect width="920" height="520" fill="#FFFFFF"/>
+<text x="24" y="32" font-family="sans-serif" font-size="18" fill="#1F2933">Corpus character error rate</text>
+<text x="24" y="54" font-family="sans-serif" font-size="12" fill="#52606D">The source images were generated with ChatGPT. They are not photographs of human handwriting and do not identify a human writer.</text>
+<rect x="24" y="68" width="14" height="14" fill="#0F766E"/>
+<text x="44" y="80" font-family="sans-serif" font-size="12" fill="#1F2933">Original</text>
+<rect x="120" y="68" width="14" height="14" fill="#B45309"/>
+<text x="140" y="80" font-family="sans-serif" font-size="12" fill="#1F2933">Preprocessed</text>
+<text x="36" y="108" font-family="sans-serif" font-size="14" fill="#1F2933">Strict</text>
+<text x="28" y="268.0" font-family="sans-serif" font-size="11" fill="#52606D" transform="rotate(-90 28 268.0)">Character error rate</text>
+<line x1="64" y1="118" x2="64" y2="418" stroke="#9AA5B1"/>
+<line x1="64" y1="418" x2="444" y2="418" stroke="#9AA5B1"/>
+<text x="58" y="422.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">0.0</text>
+<text x="58" y="272.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">0.5</text>
+<text x="58" y="122.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">1.0</text>
+<rect x="99.3" y="374.9" width="26.0" height="43.1" fill="#0F766E"/>
+<text x="112.3" y="370.9" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.144</text>
+<rect x="129.3" y="372.0" width="26.0" height="46.0" fill="#B45309"/>
+<text x="142.3" y="368.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.153</text>
+<text x="127.33333333333334" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">All samples</text>
+<rect x="226.0" y="390.2" width="26.0" height="27.8" fill="#0F766E"/>
+<text x="239.0" y="386.2" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.093</text>
+<rect x="256.0" y="379.1" width="26.0" height="38.9" fill="#B45309"/>
+<text x="269.0" y="375.1" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.130</text>
+<text x="254.00000000000003" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">AI-generated cursive</text>
+<rect x="352.7" y="357.4" width="26.0" height="60.6" fill="#0F766E"/>
+<text x="365.7" y="353.4" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.202</text>
+<rect x="382.7" y="363.7" width="26.0" height="54.3" fill="#B45309"/>
+<text x="395.7" y="359.7" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.181</text>
+<text x="380.6666666666667" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">AI-generated print</text>
+<text x="490" y="108" font-family="sans-serif" font-size="14" fill="#1F2933">Normalized</text>
+<text x="482" y="268.0" font-family="sans-serif" font-size="11" fill="#52606D" transform="rotate(-90 482 268.0)">Character error rate</text>
+<line x1="518" y1="118" x2="518" y2="418" stroke="#9AA5B1"/>
+<line x1="518" y1="418" x2="898" y2="418" stroke="#9AA5B1"/>
+<text x="512" y="422.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">0.0</text>
+<text x="512" y="272.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">0.5</text>
+<text x="512" y="122.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#52606D">1.0</text>
+<rect x="553.3" y="398.7" width="26.0" height="19.3" fill="#0F766E"/>
+<text x="566.3" y="394.7" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.064</text>
+<rect x="583.3" y="397.2" width="26.0" height="20.8" fill="#B45309"/>
+<text x="596.3" y="393.2" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.069</text>
+<text x="581.3333333333334" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">All samples</text>
+<rect x="680.0" y="395.8" width="26.0" height="22.2" fill="#0F766E"/>
+<text x="693.0" y="391.8" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.074</text>
+<rect x="710.0" y="387.4" width="26.0" height="30.6" fill="#B45309"/>
+<text x="723.0" y="383.4" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.102</text>
+<text x="708.0" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">AI-generated cursive</text>
+<rect x="806.7" y="402.0" width="26.0" height="16.0" fill="#0F766E"/>
+<text x="819.7" y="398.0" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.053</text>
+<rect x="836.7" y="408.4" width="26.0" height="9.6" fill="#B45309"/>
+<text x="849.7" y="404.4" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#1F2933">0.032</text>
+<text x="834.6666666666667" y="436" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1F2933">AI-generated print</text>
+<text x="24" y="508" font-family="sans-serif" font-size="11" fill="#52606D">Corpus rate: total edits divided by total reference length.</text>
+</svg>
