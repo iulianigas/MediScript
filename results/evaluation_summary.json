@@ -1,6 +1,6 @@
 {
   "research_question": "How does classical image preprocessing affect the accuracy of transformer-based handwritten prescription recognition?",
-  "scope": "Scores describe only the samples in this manifest. synthetic_font rows are computer-font smoke tests, not handwritten evaluation.",
+  "scope": "Scores describe only the samples in this manifest. synthetic_font rows are computer fonts. ai_generated_print and ai_generated_cursive rows are generated images, not photographs of human handwriting, and they do not identify a human writer.",
   "model": "microsoft/trocr-base-handwritten",
   "device": "mps",
   "num_samples": 3,

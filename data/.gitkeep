@@ -1,1 +1,2 @@
-# Synthetic prescription images and their ground-truth labels will be stored here.
+# Medicine names are listed in medicines.txt.
+# Evaluation images and manifests are stored under evaluation/.

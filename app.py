@@ -623,7 +623,7 @@ def main():
     """Run the MediScript page."""
     st.set_page_config(page_title="MediScript", layout="wide")
     st.title("MediScript")
-    st.subheader("Handwritten Medical Prescription Recognition")
+    st.subheader("Experimental Handwritten Prescription Recognition")
     st.info(
         "Experimental academic prototype for synthetic prescriptions only. "
         "Not for clinical use, real prescriptions, or patient care."

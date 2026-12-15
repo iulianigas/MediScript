@@ -1,6 +1,6 @@
 # MediScript dependencies for the academic prototype.
-# Versions stay unpinned until they are installed and checked on Apple Silicon.
-# Do not install these during project setup.
+# Versions are intentionally unpinned. The README lists the versions used
+# for the reported experiments on Apple Silicon.
 
 opencv-python-headless
 numpy
