@@ -1,6 +1,6 @@
 # Technical documentation
 
-This note describes the modules as they are implemented. It is not a clinical specification. Recognition suggestions are string comparisons, and the measured images are a computer font plus ChatGPT-generated pages.
+This note describes the modules as they are implemented. It is not a clinical specification. Recognition suggestions are string comparisons. The scored images are a computer font plus ChatGPT-generated pages. A later computer-font prescription page is a separate smoke test and is not part of those scores.
 
 ## Image representation
 
@@ -56,10 +56,12 @@ The step is off by default. Forcing every pixel to black or white can erase fain
 
 | Function | Role |
 | --- | --- |
+| `crop_roi` | Copy of a half-open RGB rectangle. The source array is not modified |
 | `create_text_mask` | Inverted Otsu mask, text 255 and background 0 |
-| `horizontal_projection` | Count of nonzero pixels in each row |
+| `create_blue_ink_mask` | HSV `cv2.inRange` mask, blue pixels 255 and other pixels 0 |
+| `horizontal_projection` | Count of nonzero pixels in each row of whichever mask is supplied |
 | `find_line_regions` | Half-open row spans `[top, bottom)` |
-| `segment_lines` | Padded RGB crops and boxes, top to bottom |
+| `segment_lines` | Padded RGB crops and boxes, top to bottom. An optional mask replaces Otsu |
 | `draw_line_boxes` | Copy of the page with red boxes and line numbers |
 
 ### Otsu thresholding
@@ -68,9 +70,23 @@ The step is off by default. Forcing every pixel to black or white can erase fain
 
 Otsu chooses one global threshold by separating the gray histogram into two classes and minimizing the weighted within-class variance. The inverted binary flag makes pixels darker than that threshold white (255) and lighter pixels black (0). Dark ink on a light page therefore becomes the foreground. A strong shadow, a dark table, or a paper edge can also become foreground. That is why a photograph of a page on a table can fail with the default settings even when the ink itself is clear.
 
+### Manual region of interest
+
+`crop_roi` copies `image[top:bottom, left:right]`. Coordinates are integers. Booleans and floats are rejected. The box must satisfy `0 <= left < right <= width` and `0 <= top < bottom <= height`. An empty, reversed, or out-of-range box raises `ValueError`. The caller keeps the original array. The Streamlit control is off by default, so the whole image is analyzed until the user turns it on.
+
+The page shows the cropped region before recognition. Segmentation and recognition then use that copy. Boxes returned from `segment_lines` are coordinates inside the analyzed region, not inside the untouched upload.
+
+### HSV blue-ink isolation
+
+`create_blue_ink_mask` converts RGB to HSV with `cv2.COLOR_RGB2HSV` and calls `cv2.inRange`. OpenCV hue runs from 0 through 179. A pixel is 255 only when its hue is between `hue_min` and `hue_max` inclusive, its saturation is at least `saturation_min`, and its value is at least `value_min`. The upper saturation and value bounds are 255. The defaults are hue 90–140, saturation 40, and value 30. `hue_min` greater than `hue_max` raises `ValueError`.
+
+The mask is a detector. `segment_lines` still crops the original RGB image. Black ink has low saturation, so a blue range leaves it out. A background, shadow, or watermark whose color falls inside the same bounds is marked as ink. Lighting can push a blue stroke outside the bounds. Otsu remains the default because of those limits. The Streamlit checkbox is off by default, and the four threshold sliders are disabled until it is on.
+
 ### Horizontal projection
 
 `horizontal_projection` returns a one-dimensional integer array. Entry `i` is the number of nonzero mask pixels in row `i`. A text line becomes a run of rows with a high count. Gaps between lines become rows with a low count. The projection assumes the lines are roughly horizontal. Rotated writing spreads one line across many rows, so the bands disappear.
+
+`segment_lines` builds that mask with `create_text_mask` when `mask` is omitted. A caller can pass another uint8 array of shape `(height, width)`, such as the blue-ink mask. Nonzero pixels are foreground. The projection, the row spans, and the column edges then follow that mask. The returned crops are still RGB. Passing a mask does not change `min_pixels`, `min_height`, `merge_gap`, or `padding`.
 
 ### Line segmentation
 
@@ -126,7 +142,7 @@ The checkpoint was trained for handwritten lines by its publishers. This project
 
 ### Responsibility
 
-`medicine_matching.py` suggests spellings from `data/medicines.txt` for one suspected name. The file has 45 generic names, one per line, without doses. It is an experimental word list, not a pharmaceutical database.
+`medicine_matching.py` suggests spellings from `data/medicines.txt`. The file has 45 generic names, one per line, without doses. It is an experimental word list, not a pharmaceutical database. `suggest_medicines` compares one candidate. `suggest_medicines_in_line` looks for name candidates inside a longer OCR line.
 
 The module never writes a suggestion back into the OCR string.
 
@@ -137,6 +153,7 @@ The module never writes a suggestion back into the OCR string.
 | `load_medicines` | UTF-8 with optional BOM, strip ends, drop blanks, drop later case-insensitive duplicates, keep the first spelling |
 | `normalize_text` | Lowercase, replace punctuation and underscores with spaces, collapse whitespace |
 | `suggest_medicines` | Up to `limit` names at or above `threshold`, highest score first |
+| `suggest_medicines_in_line` | The same comparison for token windows inside one line |
 
 `normalize_text` uses the Unicode pattern `[^\w\s]|_`. Word characters include letters and digits, so digits are kept. An empty string after normalization produces no suggestions.
 
@@ -150,9 +167,15 @@ The module never writes a suggestion back into the OCR string.
 
 The score is textual similarity. It is not the probability that a name is the medication a prescriber intended, and it is not a confidence from TrOCR.
 
+### Full-line token windows
+
+`suggest_medicines_in_line` splits `normalize_text(text)` on whitespace. Each token, and each run of up to `max_window` neighboring tokens, is a candidate when it contains at least one letter. The default `max_window` is 2. A digit-only piece, such as a strength, is skipped. Each remaining candidate is passed to `suggest_medicines`. The best score for each dictionary name is kept. The result is at most `limit` items, highest score first, with keys `candidate`, `name`, and `score`. `candidate` is the token window. `name` is the original dictionary spelling.
+
+The function does not rewrite the OCR string. It does not read a dose, a frequency, or an instruction. A name that is absent from the 45-line list cannot be suggested. The page displays the dictionary name, the score, and the window that produced it, and it states that the list is incomplete.
+
 ### Limitations
 
-The list is short and contains only the names in the file. A high score can still be the wrong drug. Multi-word lines are still compared as one string. The function does not parse strengths, frequencies, or routes.
+The list is short and contains only the names in the file. A high score can still be the wrong drug. A window of two tokens can still miss a longer name, and a short token can match the wrong entry. The function does not parse strengths, frequencies, or routes.
 
 ## evaluate.py
 
@@ -241,7 +264,9 @@ The page title is MediScript. The subtitle is Experimental Handwritten Prescript
 | `load_medicine_names` | Cached medicine list |
 | `main` | Page layout, tabs, Analyze, and results |
 
-`prepare_recognition_inputs` in single-line mode uses the whole RGB image as one crop. In multi-line mode it calls `segment_lines` with the sidebar integers. Preprocessing, when enabled, is applied to each original crop through `preprocess_image`. The box drawing is created later, only for display, and is not the recognition input.
+`prepare_recognition_inputs` in single-line mode uses the analyzed RGB image as one crop. In multi-line mode it calls `segment_lines` with the sidebar integers and the optional mask. Preprocessing, when enabled, is applied to each original crop through `preprocess_image`. The box drawing is created later, only for display, and is not the recognition input.
+
+Region selection and blue-ink isolation are optional and off by default. When region selection is on, four number inputs set the half-open rectangle, the page shows that crop, and only that crop is segmented and recognized. When blue-ink isolation is on, `create_blue_ink_mask` builds the mask from the analyzed region and multi-line preview shows it. When it is off, `mask` stays `None` and `segment_lines` uses Otsu.
 
 Unknown mode strings raise `ValueError`. Unreadable uploads raise `ValueError` from `read_rgb_image`, which the page shows as an error.
 
@@ -259,9 +284,9 @@ Caching does not rerun recognition by itself. Recognition runs inside `_run_anal
 
 Editable fields use separate keys, `reviewed_0`, `reviewed_1`, and so on. Changing a field updates session state and reruns the script, but it does not call `recognize_text`. Export reads the original string and the reviewed string as different lines.
 
-`processing_signature` hashes the image bytes, shape, mode, and the preprocessing and segmentation settings. It does not include the similarity threshold or the reviewed text. If the user changes a hashed setting after a run, the page keeps the old OCR text and shows that the result is stale. The next Analyze click replaces it.
+`processing_signature` hashes the original image bytes and shape, the mode, and the processing settings. Those settings include preprocessing, segmentation, whether a rectangle is on, the rectangle coordinates, whether blue-ink isolation is on, and the four HSV bounds. It does not include the similarity threshold or the reviewed text. If the user changes a hashed setting after a run, the page keeps the old OCR text and shows that the result is stale. The next Analyze click replaces it.
 
-Dictionary suggestions are computed from the reviewed text at display time. They are not written into the text field. A trailing period is not a second word, because tokenization goes through `normalize_text`. A line such as `1 buprofen` remains two tokens, and the page says that the whole line is still matched as one name.
+Dictionary suggestions are computed from the reviewed text at display time with `suggest_medicines_in_line`. They are not written into the text field. A trailing period is not a second word, because tokenization goes through `normalize_text`. A line such as `Amoxicillin 500 mg daily` can suggest `Amoxicillin` from the name token. `500` is not a candidate because it has no letter. The page states that the dictionary is incomplete and that doses, frequencies, and instructions are not interpreted.
 
 ### Design decisions
 
@@ -271,13 +296,30 @@ The default preprocessing matches the evaluation configuration: blur and CLAHE o
 
 ### Limitations
 
-The page can show a result for an uploaded image, but that display is not a clinical reading. Segmentation limits from `segmentation.py` still apply. The model is still a single-line recognizer. The About text describes the bundled demo as synthetic prescription images. The separate ChatGPT evaluation set is not the default sample.
+The page can show a result for an uploaded image, but that display is not a clinical reading. Segmentation limits from `segmentation.py` still apply, including the blue-ink limits when that mask is on. The model is still a single-line recognizer. The About text describes the bundled demo as synthetic prescription images. The separate ChatGPT evaluation set is not the default sample. Selecting a smaller region can drop a header from the line list. That change in selection is not evidence that the remaining OCR strings are more accurate.
 
 ## How the pieces fit
 
 1. The page or `evaluate.py` reads an RGB image.
-2. Segmentation, when used, returns RGB crops.
-3. Preprocessing optionally replaces a crop with a grayscale array.
-4. `recognize_text` always builds an RGB tensor for TrOCR and returns a string.
-5. The page may suggest dictionary names. Evaluation never does.
-6. Evaluation compares the string with the manifest using strict and normalized CER and WER, aggregated over the corpus.
+2. The page may copy a rectangle. The original array stays available for display. Evaluation does not crop.
+3. Segmentation, when used, returns RGB crops. The page may pass an HSV mask. Evaluation uses the default Otsu mask by not calling this module at all: its manifests are already single lines.
+4. Preprocessing optionally replaces a crop with a grayscale array.
+5. `recognize_text` always builds an RGB tensor for TrOCR and returns a string.
+6. The page may suggest dictionary names from token windows. Evaluation never does.
+7. Evaluation compares the string with the manifest using strict and normalized CER and WER, aggregated over the corpus.
+
+## Complex synthetic prescription smoke test
+
+This measurement is stored only in `results/complex_synthetic/smoke_test.json`. It does not replace `results/evaluation_summary.json` or `results/ai_generated/evaluation_summary.json`.
+
+`samples/synthetic_complex_prescription.png` is a 900 by 1100 computer-font drawing. Printed Arial supplies the header and the form rules. Bradley Hand Bold, drawn in blue, supplies `Amoxicillin 500 mg`, `Ibuprofen 200 mg`, and `Paracetamol`. A gray `COPY` watermark and a signature are also on the page. The image is not a photograph of human handwriting and does not identify a writer. The drawing script is not in the repository.
+
+The recognizer was `microsoft/trocr-base-handwritten` on MPS. Crops were RGB, with no grayscale, blur, CLAHE, or adaptive threshold. Configurations B and C used `crop_roi` with `(left, top, right, bottom) = (50, 230, 860, 900)`. Configuration C used `create_blue_ink_mask` at the default bounds: hue 90–140, saturation at least 40, value at least 30. The recorded predictions are:
+
+| Configuration | Lines | Predictions |
+| --- | ---: | --- |
+| A. Full image, Otsu | 7 | `City Clinic`; `Printed prescription form`; `Amaxicillin 500 mg.`; `temprofensionning`; `paracetamol _`; `2x`; `Signature` |
+| B. ROI, Otsu | 3 | `Amoxicillin 500 mg.`; `tomprofences among`; `Paracetational #` |
+| C. ROI and blue ink | 3 | `Amoxicillin 500 mg`; `toumprofen 200ong`; `paracetantol` |
+
+Configuration A included the printed header and the signature. B and C did not, so the detected count changed from 7 lines to 3. The blue-ink boxes were narrower because the projection followed blue pixels rather than the black rules. Ibuprofen was wrong in all three configurations. Paracetamol was wrong in all three. A smaller or tighter region is a change in what was sent to the model. These strings do not show that the rectangle or the HSV mask consistently improves OCR accuracy.

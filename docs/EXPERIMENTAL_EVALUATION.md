@@ -9,6 +9,8 @@ Two experiments are reported separately.
 
 The generated images are not photographs of human handwriting. Print and cursive in the second experiment are generated styles, not identifiable writers.
 
+A later smoke test on a computer-font prescription page is stored separately in `results/complex_synthetic/smoke_test.json`. It is not one of the two experiments below, and it does not change the rates in this report. The page is not genuine human handwriting. Restricting segmentation to a rectangle changed which regions were recognized. The recorded strings do not show that the rectangle or HSV blue-ink filtering consistently improves OCR accuracy. The predictions are listed in the README and in the technical documentation.
+
 ## Research question
 
 How does classical image preprocessing affect the accuracy of transformer-based handwritten prescription recognition?

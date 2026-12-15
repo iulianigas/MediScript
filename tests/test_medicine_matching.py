@@ -4,7 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from medicine_matching import load_medicines, normalize_text, suggest_medicines
+from medicine_matching import (
+    load_medicines,
+    normalize_text,
+    suggest_medicines,
+    suggest_medicines_in_line,
+)
 
 DICTIONARY_PATH = Path(__file__).resolve().parents[1] / "data" / "medicines.txt"
 
@@ -138,3 +143,47 @@ def test_suggest_medicines_rejects_invalid_limit(limit):
     """The limit must be a positive integer."""
     with pytest.raises(ValueError):
         suggest_medicines("aspirin", ["Aspirin"], limit=limit)
+
+
+def test_line_matching_finds_names_and_leaves_the_line_unchanged():
+    """A line with extra words suggests names without rewriting the line."""
+    medicines = load_medicines(DICTIONARY_PATH)
+    line = "Amoxicillin 500 mg daily and Ibuprofen"
+
+    matches = suggest_medicines_in_line(line, medicines, threshold=75, limit=3)
+
+    assert [item["name"] for item in matches] == ["Amoxicillin", "Ibuprofen"]
+    assert matches[0]["candidate"] == "amoxicillin"
+    assert matches[1]["candidate"] == "ibuprofen"
+    assert all(item["score"] >= 75 for item in matches)
+    assert line == "Amoxicillin 500 mg daily and Ibuprofen"
+
+
+def test_line_matching_ignores_digit_only_tokens():
+    """A strength by itself is not treated as a medication name."""
+    matches = suggest_medicines_in_line(
+        "500 200",
+        ["Amoxicillin", "Ibuprofen"],
+        threshold=0,
+    )
+
+    assert matches == []
+
+
+def test_line_matching_can_join_a_split_name():
+    """Neighboring tokens can form one candidate when a name was split."""
+    matches = suggest_medicines_in_line(
+        "para cetamol 500 mg",
+        ["Paracetamol"],
+        threshold=80,
+        max_window=2,
+    )
+
+    assert matches[0]["name"] == "Paracetamol"
+    assert matches[0]["candidate"] == "para cetamol"
+
+
+def test_line_matching_rejects_an_invalid_window():
+    """The token window must be a positive integer."""
+    with pytest.raises(ValueError, match="max_window"):
+        suggest_medicines_in_line("Aspirin", ["Aspirin"], max_window=0)

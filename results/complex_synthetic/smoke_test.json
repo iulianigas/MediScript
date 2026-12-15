@@ -1,0 +1,166 @@
+{
+  "label": "synthetic_font complex page. Not human handwriting and not part of the earlier evaluation manifests.",
+  "image": "samples/synthetic_complex_prescription.png",
+  "device": "mps",
+  "model": "microsoft/trocr-base-handwritten",
+  "recognition": "RGB crops with no grayscale, blur, CLAHE, or adaptive threshold.",
+  "roi": {
+    "left": 50,
+    "top": 230,
+    "right": 860,
+    "bottom": 900
+  },
+  "blue_ink": {
+    "hue_min": 90,
+    "hue_max": 140,
+    "saturation_min": 40,
+    "value_min": 30
+  },
+  "configurations": {
+    "A_full_image_otsu": {
+      "line_count": 7,
+      "lines": [
+        {
+          "line_number": 1,
+          "box": [
+            44,
+            37,
+            263,
+            91
+          ],
+          "prediction": "City Clinic"
+        },
+        {
+          "line_number": 2,
+          "box": [
+            44,
+            94,
+            365,
+            136
+          ],
+          "prediction": "Printed prescription form"
+        },
+        {
+          "line_number": 3,
+          "box": [
+            32,
+            251,
+            869,
+            330
+          ],
+          "prediction": "Amaxicillin 500 mg."
+        },
+        {
+          "line_number": 4,
+          "box": [
+            32,
+            493,
+            869,
+            574
+          ],
+          "prediction": "temprofensionning"
+        },
+        {
+          "line_number": 5,
+          "box": [
+            32,
+            738,
+            869,
+            795
+          ],
+          "prediction": "paracetamol _"
+        },
+        {
+          "line_number": 6,
+          "box": [
+            512,
+            972,
+            849,
+            1054
+          ],
+          "prediction": "2x"
+        },
+        {
+          "line_number": 7,
+          "box": [
+            513,
+            1053,
+            648,
+            1095
+          ],
+          "prediction": "Signature"
+        }
+      ]
+    },
+    "B_roi_otsu": {
+      "line_count": 3,
+      "lines": [
+        {
+          "line_number": 1,
+          "box": [
+            0,
+            21,
+            810,
+            100
+          ],
+          "prediction": "Amoxicillin 500 mg."
+        },
+        {
+          "line_number": 2,
+          "box": [
+            0,
+            263,
+            810,
+            344
+          ],
+          "prediction": "tomprofences among"
+        },
+        {
+          "line_number": 3,
+          "box": [
+            0,
+            508,
+            810,
+            565
+          ],
+          "prediction": "Paracetational #"
+        }
+      ]
+    },
+    "C_roi_blue_ink": {
+      "line_count": 3,
+      "lines": [
+        {
+          "line_number": 1,
+          "box": [
+            9,
+            21,
+            600,
+            100
+          ],
+          "prediction": "Amoxicillin 500 mg"
+        },
+        {
+          "line_number": 2,
+          "box": [
+            17,
+            262,
+            526,
+            344
+          ],
+          "prediction": "toumprofen 200ong"
+        },
+        {
+          "line_number": 3,
+          "box": [
+            11,
+            507,
+            369,
+            566
+          ],
+          "prediction": "paracetantol"
+        }
+      ]
+    }
+  }
+}

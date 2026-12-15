@@ -101,12 +101,92 @@ def find_line_regions(projection, min_pixels=3, min_height=10, merge_gap=5):
     ]
 
 
+def crop_roi(image, left, top, right, bottom):
+    """Return a copy of a half-open rectangle from an RGB image.
+
+    The input array is not modified. Coordinates follow the same rule as
+    line boxes: left and top are included, right and bottom are excluded.
+
+    Args:
+        image: RGB uint8 array of shape (height, width, 3).
+        left: First included column.
+        top: First included row.
+        right: First excluded column.
+        bottom: First excluded row.
+
+    Returns:
+        A new RGB uint8 array of shape (bottom - top, right - left, 3).
+    """
+    _validate_rgb_image(image)
+    for name, value in (
+        ("left", left),
+        ("top", top),
+        ("right", right),
+        ("bottom", bottom),
+    ):
+        if type(value) is not int:
+            raise ValueError(f"{name} must be an integer, got {value!r}")
+    height, width = image.shape[:2]
+    if not (0 <= left < right <= width and 0 <= top < bottom <= height):
+        raise ValueError(
+            "ROI must be a non-empty rectangle inside the image, "
+            f"got left={left}, top={top}, right={right}, bottom={bottom} "
+            f"for an image of width {width} and height {height}"
+        )
+    return image[top:bottom, left:right].copy()
+
+
+def create_blue_ink_mask(
+    image,
+    hue_min=90,
+    hue_max=140,
+    saturation_min=40,
+    value_min=30,
+):
+    """Mark blue pixels in an RGB image.
+
+    OpenCV hue runs from 0 through 179. Pixels whose hue, saturation, and
+    value all fall inside the bounds become 255. Other pixels become 0.
+    The mask is only a detector for line finding. Recognition still receives
+    a crop of the original RGB image.
+
+    Black ink has low saturation, so it is left out of a blue range. A
+    background, shadow, or watermark whose color falls inside the same HSV
+    bounds is marked as ink. Lighting can also push a blue stroke outside
+    the bounds. Otsu remains the default text mask for that reason.
+
+    Args:
+        image: RGB uint8 array of shape (height, width, 3).
+        hue_min: Lowest included hue, from 0 through 179.
+        hue_max: Highest included hue, from 0 through 179.
+        saturation_min: Lowest included saturation, from 0 through 255.
+        value_min: Lowest included value, from 0 through 255.
+
+    Returns:
+        uint8 mask of shape (height, width).
+    """
+    _validate_rgb_image(image)
+    _validate_hue(hue_min, "hue_min")
+    _validate_hue(hue_max, "hue_max")
+    _validate_channel_bound(saturation_min, "saturation_min")
+    _validate_channel_bound(value_min, "value_min")
+    if hue_min > hue_max:
+        raise ValueError(
+            f"hue_min must be less than or equal to hue_max, got {hue_min} and {hue_max}"
+        )
+    hsv = cv2.cvtColor(image, cv2.COLOR_RGB2HSV)
+    lower = np.array([hue_min, saturation_min, value_min], dtype=np.uint8)
+    upper = np.array([hue_max, 255, 255], dtype=np.uint8)
+    return cv2.inRange(hsv, lower, upper)
+
+
 def segment_lines(
     image,
     min_pixels=3,
     min_height=10,
     merge_gap=5,
     padding=8,
+    mask=None,
 ):
     """Crop each detected text line from the original RGB image.
 
@@ -114,12 +194,18 @@ def segment_lines(
     image borders. The crop is taken from the original image, not from the
     binary mask. Boxes use the padded window.
 
+    When mask is omitted, the mask is the inverted Otsu mask from
+    create_text_mask. Pass a mask from create_blue_ink_mask to search only
+    for pixels in that mask. The returned crops are still RGB.
+
     Args:
         image: RGB uint8 NumPy array of shape (height, width, 3).
         min_pixels: Minimum foreground pixels for a row to count as text.
         min_height: Minimum line height in rows after small gaps are merged.
         merge_gap: Maximum inactive gap, in rows, that is still one line.
         padding: Pixels added around each line before cropping.
+        mask: Optional uint8 mask of shape (height, width). Nonzero pixels
+            are foreground. None uses Otsu.
 
     Returns:
         A list of {"image", "box"} dictionaries in top-to-bottom order.
@@ -129,7 +215,10 @@ def segment_lines(
     """
     _validate_rgb_image(image)
     _validate_non_negative_int(padding, "padding")
-    mask = create_text_mask(image)
+    if mask is None:
+        mask = create_text_mask(image)
+    else:
+        _validate_mask(mask, image)
     projection = horizontal_projection(mask)
     row_regions = find_line_regions(
         projection,
@@ -250,3 +339,26 @@ def _validate_non_negative_int(value, name):
     """Require a parameter that counts pixels or rows to be a whole number."""
     if type(value) is not int or value < 0:
         raise ValueError(f"{name} must be a non-negative integer, got {value!r}")
+
+
+def _validate_hue(value, name):
+    """Require an OpenCV hue bound from 0 through 179."""
+    if type(value) is not int or value < 0 or value > 179:
+        raise ValueError(f"{name} must be an integer from 0 through 179, got {value!r}")
+
+
+def _validate_channel_bound(value, name):
+    """Require a saturation or value bound from 0 through 255."""
+    if type(value) is not int or value < 0 or value > 255:
+        raise ValueError(f"{name} must be an integer from 0 through 255, got {value!r}")
+
+
+def _validate_mask(mask, image):
+    """Require a single-channel mask with the same height and width as image."""
+    if not isinstance(mask, np.ndarray) or mask.ndim != 2 or mask.dtype != np.uint8:
+        raise ValueError("mask must be a uint8 array of shape (height, width)")
+    if mask.shape != image.shape[:2]:
+        raise ValueError(
+            "mask shape must match the image height and width, "
+            f"got mask {mask.shape} and image {image.shape[:2]}"
+        )
