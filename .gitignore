@@ -221,3 +221,35 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Model caches
+# Downloaded TrOCR, Hugging Face, and PyTorch weights stay on disk only.
+.cache/huggingface/
+.huggingface/
+hf_cache/
+transformers_cache/
+torch_cache/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk

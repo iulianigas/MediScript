@@ -1,0 +1,13 @@
+# MediScript dependencies for the academic prototype.
+# Versions stay unpinned until they are installed and checked on Apple Silicon.
+# Do not install these during project setup.
+
+opencv-python-headless
+numpy
+pillow
+torch
+transformers
+streamlit
+rapidfuzz
+jiwer
+pytest
